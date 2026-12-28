@@ -115,3 +115,15 @@ func TestExpand(t *testing.T) {
 		})
 	}
 }
+
+func TestAlreadyCheckedCall(t *testing.T) {
+	var buf bytes.Buffer
+	ctx := build.Default
+	err := logic(&buf, &ctx, "testdata/ifinit.got/src/ifinit/ifinit.go:#87", "")
+	if err == nil || !strings.Contains(err.Error(), "if initializer") {
+		t.Fatalf("expected an if initializer error, got %v", err)
+	}
+	if buf.Len() != 0 {
+		t.Errorf("unexpected edits: %s", buf.String())
+	}
+}

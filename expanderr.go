@@ -503,6 +503,14 @@ func logic(w io.Writer, buildctx *build.Context, posn, noReturnStr string) error
 		}
 	}
 
+	// Expanding an assignment in an if initializer would put a second
+	// if statement where Go requires a simple statement.
+	if assign, ok := e.parent(e.ce).(*ast.AssignStmt); ok {
+		if stmt, ok := e.parent(assign).(*ast.IfStmt); ok && stmt.Init == assign {
+			return errors.New("cannot expand a call in an if initializer")
+		}
+	}
+
 	var subject ast.Node // what will be replaced
 	subject = e.ce
 	var repl []ast.Node
